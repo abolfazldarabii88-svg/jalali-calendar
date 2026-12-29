@@ -1,0 +1,19 @@
+name: jalali_app
+version: 3.0.0+3
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+  jalali_core:
+    path: ..
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Persian
+      fonts:
+        - asset: assets/DejaVuSans.ttf
+        - asset: assets/DejaVuSans-Bold.ttf
+          weight: 700
