@@ -1,0 +1,31 @@
+name: apk
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - name: Engine tests
+        run: |
+          pip install persiantools hijridate convertdate
+          python test/check.py dart
+          python test/check_hijri.py dart
+          dart run tool/gen.dart
+          git diff --exit-code
+      - name: Build APK
+        working-directory: app
+        run: |
+          flutter create --platforms=android .
+          flutter build apk --debug
+      - name: Widget date tests
+        working-directory: app/android
+        run: |
+          f=app/build.gradle.kts
+          printf '\ndependencies { testImplementation("junit:junit:4.13.2") }\n' >> $f
+          ./gradlew :app:testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with: {name: jalali-apk, path: app/build/app/outputs/flutter-apk/app-debug.apk, if-no-files-found: error}
