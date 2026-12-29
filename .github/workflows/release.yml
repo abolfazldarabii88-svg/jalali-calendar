@@ -1,0 +1,54 @@
+name: Publish Android preview release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[publish-release]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the verified APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          mkdir -p dist
+          gh run download 52446234986 --repo "$GITHUB_REPOSITORY" --name jalali-apk --dir dist
+          test -s dist/app-debug.apk
+          cp dist/app-debug.apk dist/jalali-calendar-android-v0.1.0-preview.1.apk
+          sha256sum dist/jalali-calendar-android-v0.1.0-preview.1.apk
+
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          cat > dist/RELEASE_NOTES.md <<'EOF'
+          ## Jalali Calendar v0.1.0 Preview 1
+
+          First installable Android technical preview.
+
+          ### Included
+          - Persian-first Jalali calendar interface.
+          - Jalali/Gregorian date engine and generated date table.
+          - Compact native Android home-screen date widget with per-widget light/dark styling.
+          - Automated calendar-engine and widget date tests passed in GitHub Actions.
+
+          ### Important limitations
+          - This is a **debug APK for preview/testing**, not a production release.
+          - The widget has not yet been manually verified on a physical Android device or launcher.
+          - Official Iranian holidays and event datasets for 1405/1406 are not yet integrated.
+          - Hijri dates use a tabular arithmetic method and may differ from the official Iranian calendar.
+          - Weekly/monthly/event widgets, personal events, reminders, and the full widget customization system are not implemented yet.
+          - The app has not yet received full device-level QA.
+
+          Install only for testing and keep expectations aligned with these limitations.
+          EOF
+          gh release create v0.1.0-preview.1 dist/jalali-calendar-android-v0.1.0-preview.1.apk             --repo "$GITHUB_REPOSITORY"             --title "Jalali Calendar v0.1.0 Preview 1"             --notes-file dist/RELEASE_NOTES.md             --prerelease
