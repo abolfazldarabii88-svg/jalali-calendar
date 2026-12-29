@@ -14,3 +14,6 @@ holidays, backup, widget gallery and previews, fonts. Hijri is tabular, not offi
 ## تغییرات نسخهٔ نهایی
 تبدیل دوطرفهٔ تاریخ، توضیحات رویداد، انتخاب هدف شمارش معکوس (مشترک بین ویجت‌ها)، پشتیبان و بازیابی رویدادها از طریق کلیپ‌بورد.
 این تغییرها در محیط توسعه کامپایل نشده‌اند.
+
+## Repository layout
+The project files and `.github/workflows/apk.yml` are stored at the repository root. The APK workflow builds from `app/` on each push.
