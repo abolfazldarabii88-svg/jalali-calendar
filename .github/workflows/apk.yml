@@ -1,0 +1,33 @@
+name: apk
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: '3.50.4'}
+      - name: Engine tests
+        run: |
+          pip install persiantools hijridate convertdate
+          python test/check.py dart
+          python test/check_hijri.py dart
+          dart run tool/gen.dart
+          dart run test/parse.dart
+          git diff --exit-code
+      - name: Build APK
+        working-directory: app
+        run: flutter build apk --debug
+      - name: Widget date tests
+        working-directory: app/android
+        run: bash gradlew :app:testDebugUnitTest
+      - name: Build identity
+        run: |
+          echo "commit $GITHUB_SHA run $GITHUB_RUN_ID"
+          sha256sum app/build/app/outputs/flutter-apk/app-debug.apk
+          stat -c '%s bytes' app/build/app/outputs/flutter-apk/app-debug.apk
+          $(ls $ANDROID_HOME/build-tools/*/aapt | tail -1) dump badging app/build/app/outputs/flutter-apk/app-debug.apk | head -1
+      - uses: actions/upload-artifact@v4
+        with: {name: jalali-apk, path: app/build/app/outputs/flutter-apk/app-debug.apk, if-no-files-found: error}
