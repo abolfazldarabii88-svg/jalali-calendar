@@ -1,9 +1,0 @@
-<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:initialLayout="@layout/widget_month" android:previewLayout="@layout/widget_month"
-    android:minWidth="180dp" android:minHeight="110dp"
-    android:minResizeWidth="180dp" android:minResizeHeight="110dp"
-    android:targetCellWidth="3" android:targetCellHeight="2"
-    android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
-    android:configure="com.example.jalali_app.ConfigActivity"
-    android:widgetFeatures="reconfigurable|configuration_optional"
-    android:updatePeriodMillis="1800000"/>
