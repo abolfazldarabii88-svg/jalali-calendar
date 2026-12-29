@@ -1,0 +1,12 @@
+name: jalali_app
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+  jalali_core:
+    path: ..
+flutter:
+  uses-material-design: true
