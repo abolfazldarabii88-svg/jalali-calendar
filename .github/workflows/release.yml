@@ -14,41 +14,45 @@ jobs:
     if: contains(github.event.head_commit.message, '[publish-release]')
     runs-on: ubuntu-latest
     steps:
-      - name: Download the verified APK artifact
+      - name: Download the verified Phase 1 APK artifact
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           mkdir -p dist
-          gh run download 52446234986 --repo "$GITHUB_REPOSITORY" --name jalali-apk --dir dist
+          gh run download 52455016307 --repo "$GITHUB_REPOSITORY" --name jalali-apk --dir dist
           test -s dist/app-debug.apk
-          cp dist/app-debug.apk dist/jalali-calendar-android-v0.1.0-preview.1.apk
-          sha256sum dist/jalali-calendar-android-v0.1.0-preview.1.apk
+          cp dist/app-debug.apk dist/jalali-calendar-android-v0.1.1-preview.1.apk
+          sha256sum dist/jalali-calendar-android-v0.1.1-preview.1.apk
 
-      - name: Publish GitHub prerelease
+      - name: Publish Phase 1 GitHub prerelease
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           cat > dist/RELEASE_NOTES.md <<'EOF'
-          ## Jalali Calendar v0.1.0 Preview 1
+          ## Jalali Calendar v0.1.1 Preview 1
 
-          First installable Android technical preview.
+          Phase 1 preview build from commit e01d5325b39dd604fe2e3488b530733309b7a5b1.
 
           ### Included
-          - Persian-first Jalali calendar interface.
-          - Jalali/Gregorian date engine and generated date table.
-          - Compact native Android home-screen date widget with per-widget light/dark styling.
-          - Automated calendar-engine and widget date tests passed in GitHub Actions.
+          - Jalali and Gregorian calendar presentation with a shared selected date.
+          - Daily, weekly, monthly and yearly view foundations.
+          - Ten theme presets and theme previews.
+          - Appearance and calendar preference controls.
+          - Existing native Android widget registrations and project build workflow.
 
-          ### Important limitations
+          ### Limitations
           - This is a **debug APK for preview/testing**, not a production release.
-          - The widget has not yet been manually verified on a physical Android device or launcher.
-          - Official Iranian holidays and event datasets for 1405/1406 are not yet integrated.
-          - Hijri dates use a tabular arithmetic method and may differ from the official Iranian calendar.
-          - Weekly/monthly/event widgets, personal events, reminders, and the full widget customization system are not implemented yet.
-          - The app has not yet received full device-level QA.
+          - Phase 1 is not feature-complete; the widget gallery, advanced per-widget customization, full frosted-glass blur, bundled Persian font and additional event/reminder features remain incomplete.
+          - The build passed GitHub Actions automated engine and widget-date tests, but this does not replace manual device and launcher QA.
+          - Hijri calculation and official holiday data have their previously documented limitations.
 
-          Install only for testing and keep expectations aligned with these limitations.
+          Install for testing only.
           EOF
-          gh release create v0.1.0-preview.1 dist/jalali-calendar-android-v0.1.0-preview.1.apk             --repo "$GITHUB_REPOSITORY"             --title "Jalali Calendar v0.1.0 Preview 1"             --notes-file dist/RELEASE_NOTES.md             --prerelease
+          gh release create v0.1.1-preview.1 dist/jalali-calendar-android-v0.1.1-preview.1.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target e01d5325b39dd604fe2e3488b530733309b7a5b1 \
+            --title "Jalali Calendar v0.1.1 Preview 1" \
+            --notes-file dist/RELEASE_NOTES.md \
+            --prerelease
