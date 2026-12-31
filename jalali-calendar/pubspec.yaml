@@ -1,0 +1,4 @@
+name: jalali_core
+publish_to: none
+environment:
+  sdk: ^3.5.0
